@@ -11,82 +11,200 @@ interface SectorModalProps {
 
 export default function SectorModal({ sector, onClose }: SectorModalProps) {
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
   }, [onClose]);
 
   if (!sector) return null;
 
+  const isPos = sector.avgChange >= 0;
   const sortedStocks = [...sector.stocks].sort((a, b) => b.PerChange - a.PerChange);
+  const accentColor = isPos ? "var(--emerald)" : "var(--ruby)";
+  const topGradient = isPos
+    ? "linear-gradient(135deg, rgba(0,229,176,0.12) 0%, rgba(79,195,247,0.06) 100%)"
+    : "linear-gradient(135deg, rgba(255,61,92,0.12) 0%, rgba(180,124,255,0.06) 100%)";
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 50,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "16px",
+        background: "rgba(5,6,10,0.75)",
+        backdropFilter: "blur(12px) saturate(1.4)",
+        WebkitBackdropFilter: "blur(12px) saturate(1.4)",
+      }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
-        className="panel rounded w-full max-w-3xl max-h-[90vh] flex flex-col animate-slide-up"
-        style={{ background: "var(--panel)", border: "1px solid var(--border2)" }}
+        className="animate-slide-up"
+        style={{
+          width: "100%",
+          maxWidth: "820px",
+          maxHeight: "88vh",
+          display: "flex",
+          flexDirection: "column",
+          borderRadius: "20px",
+          overflow: "hidden",
+          background: "linear-gradient(160deg, rgba(30,33,48,0.97) 0%, rgba(18,20,30,0.98) 60%, rgba(13,15,20,0.99) 100%)",
+          border: "1px solid rgba(255,255,255,0.1)",
+          boxShadow: "0 32px 80px rgba(0,0,0,0.7), 0 8px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.12)",
+        }}
       >
-        {/* Modal header */}
+        {/* Modal header with liquid glass treatment */}
         <div
-          className="flex items-center justify-between p-4"
-          style={{ borderBottom: "1px solid var(--border)" }}
+          style={{
+            background: topGradient,
+            borderBottom: "1px solid rgba(255,255,255,0.07)",
+            padding: "20px 24px 16px",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1)",
+            flexShrink: 0,
+          }}
         >
-          <div>
-            <h2 className="font-sans font-semibold" style={{ color: "var(--text)", fontSize: "16px" }}>
-              {sector.name}
-            </h2>
-            <div className="flex items-center gap-4 mt-1">
-              <span
-                className="font-mono text-sm font-bold"
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+            <div>
+              <h2
                 style={{
-                  color: sector.avgChange >= 0 ? "var(--accent)" : "var(--red)",
+                  fontFamily: "DM Serif Display",
+                  fontSize: "22px",
+                  color: "var(--text-primary)",
+                  marginBottom: "8px",
+                  letterSpacing: "0.01em",
                 }}
               >
-                {formatChange(sector.avgChange)}
-              </span>
-              <span className="font-mono text-xs" style={{ color: "var(--dim)" }}>
-                {sector.stockCount} stocks &bull; {formatMcap(sector.totalMcap)} total mcap
-              </span>
-              <span className="font-mono text-xs" style={{ color: "var(--accent)" }}>
-                {sector.gainers}↑
-              </span>
-              <span className="font-mono text-xs" style={{ color: "var(--red)" }}>
-                {sector.losers}↓
-              </span>
+                {sector.name}
+              </h2>
+
+              {/* Stats pills */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+                {/* Change badge */}
+                <div
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    padding: "4px 12px",
+                    borderRadius: "20px",
+                    background: isPos ? "rgba(0,229,176,0.15)" : "rgba(255,61,92,0.15)",
+                    border: `1px solid ${isPos ? "rgba(0,229,176,0.3)" : "rgba(255,61,92,0.3)"}`,
+                    boxShadow: `inset 0 1px 0 rgba(255,255,255,0.1), 0 0 12px ${isPos ? "rgba(0,229,176,0.12)" : "rgba(255,61,92,0.12)"}`,
+                  }}
+                >
+                  <span style={{ fontFamily: "DM Mono", fontSize: "14px", fontWeight: 500, color: accentColor }}>
+                    {formatChange(sector.avgChange)}
+                  </span>
+                </div>
+
+                {[
+                  { label: formatMcap(sector.totalMcap), sub: "Mkt Cap" },
+                  { label: sector.stockCount.toString(), sub: "Stocks" },
+                ].map((pill) => (
+                  <div
+                    key={pill.sub}
+                    style={{
+                      padding: "4px 12px",
+                      borderRadius: "20px",
+                      background: "rgba(255,255,255,0.05)",
+                      border: "1px solid rgba(255,255,255,0.08)",
+                      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
+                    }}
+                  >
+                    <span style={{ fontFamily: "DM Mono", fontSize: "11px", color: "var(--text-secondary)" }}>
+                      {pill.label}
+                    </span>
+                    <span style={{ fontFamily: "DM Mono", fontSize: "9px", color: "var(--text-muted)", marginLeft: "4px" }}>
+                      {pill.sub}
+                    </span>
+                  </div>
+                ))}
+
+                <div
+                  style={{
+                    padding: "4px 12px",
+                    borderRadius: "20px",
+                    background: "rgba(0,229,176,0.07)",
+                    border: "1px solid rgba(0,229,176,0.15)",
+                  }}
+                >
+                  <span style={{ fontFamily: "DM Mono", fontSize: "11px", color: "var(--emerald)" }}>
+                    ↑{sector.gainers}
+                  </span>
+                  <span style={{ fontFamily: "DM Mono", fontSize: "11px", color: "var(--ruby)", marginLeft: "8px" }}>
+                    ↓{sector.losers}
+                  </span>
+                </div>
+              </div>
             </div>
+
+            {/* Close button */}
+            <button
+              onClick={onClose}
+              style={{
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.04) 100%)",
+                border: "1px solid rgba(255,255,255,0.12)",
+                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 8px rgba(0,0,0,0.3)",
+                color: "var(--text-secondary)",
+                fontSize: "18px",
+                cursor: "pointer",
+                transition: "all 0.15s ease",
+                flexShrink: 0,
+                marginTop: "2px",
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.background =
+                  "linear-gradient(145deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.07) 100%)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.background =
+                  "linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.04) 100%)";
+              }}
+            >
+              ×
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="font-mono text-lg w-8 h-8 flex items-center justify-center rounded transition-all hover:bg-opacity-20"
-            style={{ color: "var(--dim)", border: "1px solid var(--border)" }}
-          >
-            ×
-          </button>
         </div>
 
-        {/* Stocks table */}
-        <div className="overflow-y-auto flex-1">
-          <table className="data-table w-full" style={{ borderCollapse: "collapse" }}>
-            <thead style={{ position: "sticky", top: 0, background: "var(--panel)" }}>
+        {/* Stock table */}
+        <div style={{ overflowY: "auto", flex: 1 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead style={{ position: "sticky", top: 0, zIndex: 2 }}>
               <tr>
-                <th style={{ textAlign: "left" }}>Company</th>
-                <th style={{ textAlign: "right" }}>Price</th>
-                <th style={{ textAlign: "right" }}>Change</th>
-                <th style={{ textAlign: "right" }}>Chg%</th>
-                <th style={{ textAlign: "right" }}>Mkt Cap</th>
-                <th style={{ textAlign: "right" }}>P/E</th>
-                <th style={{ textAlign: "right" }}>P/B</th>
+                {["Company", "Symbol", "Price", "Change", "Chg%", "Mkt Cap", "P/E", "P/B"].map((h, i) => (
+                  <th
+                    key={h}
+                    style={{
+                      padding: "10px 16px",
+                      textAlign: i <= 1 ? "left" : "right",
+                      fontFamily: "DM Mono",
+                      fontSize: "9px",
+                      letterSpacing: "0.12em",
+                      textTransform: "uppercase",
+                      color: "var(--text-muted)",
+                      background: "linear-gradient(180deg, rgba(22,26,40,0.99) 0%, rgba(18,20,30,0.99) 100%)",
+                      borderBottom: "1px solid rgba(0,0,0,0.5)",
+                      boxShadow: "0 1px 0 rgba(255,255,255,0.04)",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {sortedStocks.map((stock) => (
-                <StockRow key={stock.fincode} stock={stock} />
+              {sortedStocks.map((stock, i) => (
+                <StockRow key={stock.fincode} stock={stock} i={i} />
               ))}
             </tbody>
           </table>
@@ -96,42 +214,72 @@ export default function SectorModal({ sector, onClose }: SectorModalProps) {
   );
 }
 
-function StockRow({ stock }: { stock: StockData }) {
+function StockRow({ stock, i }: { stock: StockData; i: number }) {
   const isPos = stock.PerChange > 0;
   const isNeg = stock.PerChange < 0;
-  const changeColor = isPos ? "var(--accent)" : isNeg ? "var(--red)" : "var(--dim)";
+  const changeColor = isPos ? "var(--emerald)" : isNeg ? "var(--ruby)" : "var(--text-muted)";
 
   return (
-    <tr>
-      <td>
-        <div>
-          <div className="font-sans text-xs font-medium" style={{ color: "var(--text)" }}>
-            {stock.compname}
-          </div>
-          {stock.symbol && stock.symbol !== "0" && (
-            <div className="font-mono" style={{ fontSize: "10px", color: "var(--dim)" }}>
-              {stock.symbol}
-            </div>
-          )}
-        </div>
+    <tr
+      style={{ borderBottom: "1px solid rgba(0,0,0,0.3)", transition: "background 0.1s" }}
+      onMouseEnter={(e) => {
+        (e.currentTarget as HTMLTableRowElement).style.background =
+          "linear-gradient(90deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)";
+      }}
+      onMouseLeave={(e) => {
+        (e.currentTarget as HTMLTableRowElement).style.background = "transparent";
+      }}
+    >
+      <td style={{ padding: "9px 16px" }}>
+        <span style={{ fontFamily: "DM Sans", fontSize: "12px", fontWeight: 500, color: "var(--text-primary)" }}>
+          {stock.compname}
+        </span>
       </td>
-      <td style={{ textAlign: "right", color: "var(--text)" }}>
+      <td style={{ padding: "9px 16px" }}>
+        {stock.symbol && stock.symbol !== "0" ? (
+          <span
+            style={{
+              fontFamily: "DM Mono",
+              fontSize: "9.5px",
+              color: "var(--text-muted)",
+              background: "rgba(255,255,255,0.04)",
+              padding: "2px 6px",
+              borderRadius: "4px",
+              border: "1px solid rgba(255,255,255,0.06)",
+            }}
+          >
+            {stock.symbol}
+          </span>
+        ) : (
+          <span style={{ color: "var(--text-dim)", fontFamily: "DM Mono", fontSize: "10px" }}>—</span>
+        )}
+      </td>
+      <td style={{ padding: "9px 16px", textAlign: "right", fontFamily: "DM Mono", fontSize: "12px", color: "var(--text-primary)" }}>
         ₹{stock.CLOSE_PRICE.toFixed(2)}
       </td>
-      <td style={{ textAlign: "right", color: changeColor }}>
-        {stock.Change >= 0 ? "+" : ""}
-        {stock.Change.toFixed(2)}
+      <td style={{ padding: "9px 16px", textAlign: "right", fontFamily: "DM Mono", fontSize: "12px", color: changeColor }}>
+        {stock.Change >= 0 ? "+" : ""}{stock.Change.toFixed(2)}
       </td>
-      <td style={{ textAlign: "right", color: changeColor }}>
-        {formatChange(stock.PerChange)}
+      <td style={{ padding: "9px 16px", textAlign: "right" }}>
+        <span
+          style={{
+            fontFamily: "DM Mono",
+            fontSize: "12px",
+            fontWeight: 500,
+            color: changeColor,
+            textShadow: isPos ? "0 0 8px rgba(0,229,176,0.3)" : isNeg ? "0 0 8px rgba(255,61,92,0.3)" : "none",
+          }}
+        >
+          {formatChange(stock.PerChange)}
+        </span>
       </td>
-      <td style={{ textAlign: "right", color: "var(--text)" }}>
+      <td style={{ padding: "9px 16px", textAlign: "right", fontFamily: "DM Mono", fontSize: "11px", color: "var(--text-secondary)" }}>
         {formatMcap(stock.MCAP)}
       </td>
-      <td style={{ textAlign: "right", color: stock.PE < 0 ? "var(--red)" : "var(--text)" }}>
-        {stock.PE !== 0 ? stock.PE.toFixed(2) : "—"}
+      <td style={{ padding: "9px 16px", textAlign: "right", fontFamily: "DM Mono", fontSize: "11px", color: stock.PE < 0 ? "var(--ruby)" : "var(--text-secondary)" }}>
+        {stock.PE !== 0 ? stock.PE.toFixed(1) : "—"}
       </td>
-      <td style={{ textAlign: "right", color: stock.PB < 0 ? "var(--red)" : "var(--text)" }}>
+      <td style={{ padding: "9px 16px", textAlign: "right", fontFamily: "DM Mono", fontSize: "11px", color: stock.PB < 0 ? "var(--ruby)" : "var(--text-secondary)" }}>
         {stock.PB !== 0 ? stock.PB.toFixed(2) : "—"}
       </td>
     </tr>

@@ -8,9 +8,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        mono: ["'IBM Plex Mono'", "monospace"],
-        sans: ["'IBM Plex Sans'", "sans-serif"],
-        display: ["'Space Grotesk'", "sans-serif"],
+        mono: ["'DM Mono'", "monospace"],
+        sans: ["'DM Sans'", "sans-serif"],
+        display: ["'DM Serif Display'", "serif"],
       },
       colors: {
         terminal: {
