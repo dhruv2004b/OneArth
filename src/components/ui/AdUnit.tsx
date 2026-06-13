@@ -53,7 +53,7 @@ export default function AdUnit({
       ref={adRef}
       className={`adsbygoogle ${className}`}
       style={{ display: "block", ...style }}
-      data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"   // ← replace with your publisher ID
+      data-ad-client="ca-pub-2327965377184683"   // ← replace with your publisher ID
       data-ad-slot={slot}
       data-ad-format={format}
       data-full-width-responsive="true"
